@@ -1,0 +1,133 @@
+<%- include('head', { title: 'Marketplace' }) %>
+<section class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-[28px]">Marketplace</h1>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-[#525252]">
+      Koleksi dan transaksi NFT tercatat langsung di blockchain.
+    </p>
+  </div>
+  <a href="#mint-form" class="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-[#171717] px-4 text-sm font-medium text-white transition hover:bg-[#404040] focus:outline-none focus:ring-2 focus:ring-[#171717] focus:ring-offset-2">
+    Cetak NFT <span class="ml-3 text-lg leading-none">+</span>
+  </a>
+</section>
+
+<section class="mb-10 rounded-lg bg-white p-5 sm:p-6" aria-labelledby="mint-title">
+  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h2 id="mint-title" class="text-base font-semibold">Buat koleksi baru</h2>
+      <p class="mt-1 text-sm text-[#666666]">Nama dan deskripsi akan disimpan sebagai metadata on-chain.</p>
+    </div>
+    <p class="text-xs text-[#666666]">Fee penjualan <span class="font-medium text-[#404040]"><%= feeBps / 100 %>%</span></p>
+  </div>
+  <form id="mint-form" method="post" action="/mint" class="grid gap-3 md:grid-cols-[minmax(160px,0.8fr)_minmax(240px,1.6fr)_auto] md:items-end">
+    <label class="block text-sm font-medium">
+      Nama NFT
+      <input name="name" maxlength="60" placeholder="Contoh: Jejak Senja" required class="mt-2 h-10 w-full rounded-md border border-[#d6d3d1] bg-white px-3 text-sm font-normal outline-none transition placeholder:text-[#a3a3a3] focus:border-[#171717] focus:ring-2 focus:ring-[#171717]/10">
+    </label>
+    <label class="block text-sm font-medium">
+      Deskripsi <span class="font-normal text-[#666666]">(opsional)</span>
+      <input name="description" maxlength="200" placeholder="Cerita singkat tentang karya ini" class="mt-2 h-10 w-full rounded-md border border-[#d6d3d1] bg-white px-3 text-sm font-normal outline-none transition placeholder:text-[#a3a3a3] focus:border-[#171717] focus:ring-2 focus:ring-[#171717]/10">
+    </label>
+    <button class="h-10 rounded-md border border-[#171717] px-5 text-sm font-medium text-[#171717] transition hover:bg-[#171717] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#171717] focus:ring-offset-2">Mint NFT</button>
+  </form>
+</section>
+
+<section aria-labelledby="collection-title">
+  <div class="mb-5 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+    <div>
+      <h2 id="collection-title" class="text-lg font-semibold tracking-tight">Semua koleksi</h2>
+      <p class="mt-1 text-sm text-[#666666]">Jelajahi metadata dan status kepemilikan setiap NFT.</p>
+    </div>
+    <label class="block w-full text-sm text-[#525252] lg:max-w-xs">
+      <span class="sr-only">Cari NFT</span>
+      <input type="search" placeholder="Cari nama, deskripsi, pemilik..." data-nft-search class="h-10 w-full rounded-md border border-[#d6d3d1] bg-white px-3 text-sm text-[#171717] outline-none transition placeholder:text-[#a3a3a3] focus:border-[#171717] focus:ring-2 focus:ring-[#171717]/10">
+    </label>
+  </div>
+
+  <div class="mb-5 grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Filter koleksi">
+    <button type="button" data-filter="all" aria-pressed="true" class="rounded-md border border-[#171717] bg-[#ecebea] px-3 py-3 text-left transition hover:bg-[#e7e5e4]">
+      <span class="block text-xs text-[#666666]">Semua NFT</span>
+      <span class="mt-1 block text-base font-semibold tabular-nums"><%= items.length %></span>
+    </button>
+    <button type="button" data-filter="sale" aria-pressed="false" class="rounded-md border border-transparent bg-white px-3 py-3 text-left transition hover:bg-[#ecebea]">
+      <span class="block text-xs text-[#666666]">Sedang dijual</span>
+      <span class="mt-1 block text-base font-semibold tabular-nums"><%= items.filter((it) => it.forSale).length %></span>
+    </button>
+    <button type="button" data-filter="mine" aria-pressed="false" class="rounded-md border border-transparent bg-white px-3 py-3 text-left transition hover:bg-[#ecebea]">
+      <span class="block text-xs text-[#666666]">Milik saya</span>
+      <span class="mt-1 block text-base font-semibold tabular-nums"><%= items.filter((it) => it.owner === me.address).length %></span>
+    </button>
+  </div>
+
+  <% if (items.length === 0) { %>
+    <div class="rounded-lg bg-white px-6 py-14 text-center">
+      <h3 class="text-base font-semibold">Belum ada NFT di marketplace</h3>
+      <p class="mt-2 text-sm text-[#666666]">Jadilah yang pertama mencetak NFT di koleksi ini.</p>
+    </div>
+  <% } else { %>
+    <div class="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3" data-nft-grid>
+      <% items.forEach((it) => { %>
+        <article class="flex min-w-0 flex-col rounded-lg bg-white p-4 transition hover:bg-[#fcfcfb]" data-nft-card data-for-sale="<%= it.forSale %>" data-owned="<%= it.owner === me.address %>" data-search="<%= [it.name, it.description, who(it.creator), who(it.owner)].join(' ').toLowerCase() %>">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-mono text-xs text-[#666666]">NFT #<%= it.id %></span>
+            <% if (it.forSale) { %>
+              <span class="rounded-full bg-[#e7f5eb] px-2.5 py-1 text-xs font-medium text-[#174b2b]">Tersedia</span>
+            <% } else { %>
+              <span class="rounded-full bg-[#eeeeee] px-2.5 py-1 text-xs font-medium text-[#525252]">Tidak dijual</span>
+            <% } %>
+          </div>
+
+          <a href="/nft/<%= it.id %>" class="group mt-5 block focus:outline-none focus:ring-2 focus:ring-[#171717] focus:ring-offset-2">
+            <h3 class="break-words text-xl font-semibold leading-tight tracking-tight group-hover:underline decoration-[#a3a3a3] underline-offset-4"><%= it.name %></h3>
+            <p class="mt-2 text-sm leading-5 text-[#666666]"><%= it.description || 'Belum ada deskripsi untuk NFT ini.' %></p>
+          </a>
+
+          <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-[#f0f0f0] pt-4 text-sm">
+            <div class="min-w-0">
+              <dt class="text-xs text-[#666666]">Pembuat</dt>
+              <dd class="mt-1 truncate font-mono text-xs text-[#404040]" title="<%= who(it.creator) %>"><%= who(it.creator) %></dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs text-[#666666]">Pemilik</dt>
+              <dd class="mt-1 truncate font-mono text-xs text-[#404040]" title="<%= who(it.owner) %>"><%= who(it.owner) %></dd>
+            </div>
+          </dl>
+
+          <div class="pt-5">
+            <% if (it.forSale) { %>
+              <p class="mb-3 text-lg font-semibold tabular-nums"><%= it.price %> <span class="text-sm font-normal text-[#666666]"><%= symbol %></span></p>
+            <% } else { %>
+              <p class="mb-3 text-sm text-[#666666]">Belum ada harga jual</p>
+            <% } %>
+            <% if (it.owner === me.address) { %>
+              <% if (it.forSale) { %>
+                <form method="post" action="/delist/<%= it.id %>">
+                  <button class="h-9 w-full rounded-md border border-[#d6d3d1] px-3 text-sm font-medium transition hover:bg-[#f5f5f4] focus:outline-none focus:ring-2 focus:ring-[#171717]">Tarik dari penjualan</button>
+                </form>
+              <% } else { %>
+                <form method="post" action="/list/<%= it.id %>" class="flex gap-2">
+                  <label class="min-w-0 flex-1">
+                    <span class="sr-only">Harga NFT dalam <%= symbol %></span>
+                    <input name="price" inputmode="decimal" placeholder="Harga (<%= symbol %>)" required class="h-9 w-full rounded-md border border-[#d6d3d1] px-3 text-sm outline-none focus:border-[#171717] focus:ring-2 focus:ring-[#171717]/10">
+                  </label>
+                  <button class="h-9 rounded-md bg-[#171717] px-4 text-sm font-medium text-white transition hover:bg-[#404040] focus:outline-none focus:ring-2 focus:ring-[#171717] focus:ring-offset-2">Jual</button>
+                </form>
+              <% } %>
+            <% } else if (it.forSale) { %>
+              <form method="post" action="/buy/<%= it.id %>">
+                <button class="h-9 w-full rounded-md bg-[#171717] px-3 text-sm font-medium text-white transition hover:bg-[#404040] focus:outline-none focus:ring-2 focus:ring-[#171717] focus:ring-offset-2">Beli NFT</button>
+              </form>
+            <% } else { %>
+              <a href="/nft/<%= it.id %>" class="flex h-9 items-center justify-center rounded-md border border-[#d6d3d1] px-3 text-sm font-medium transition hover:bg-[#f5f5f4] focus:outline-none focus:ring-2 focus:ring-[#171717]">Lihat detail</a>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+    <div class="hidden rounded-lg bg-white px-6 py-12 text-center" data-empty-state>
+      <h3 class="text-base font-semibold">Tidak ada NFT yang cocok</h3>
+      <p class="mt-2 text-sm text-[#666666]">Coba kata kunci atau filter yang lain.</p>
+    </div>
+  <% } %>
+</section>
+<%- include('foot') %>

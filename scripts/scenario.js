@@ -7,7 +7,7 @@ const path = require("node:path");
 // ===== KONFIGURASI =====
 const RPC_URL = "http://10.64.24.101:8585";
 const CHAIN_ID = 1912;
-const CONTRACT_ADDRESS = "0x50E07cD6767e5935402e1fa6449611112a8B4C5E";
+const CONTRACT_ADDRESS = "0xGantiDenganAlamatKontrakNFTMarketAnda"; // Ganti dengan alamat kontrak NFTMarket Anda
 const ABI_PATH = path.resolve("artifacts", "NFTMarket.json");
 // =======================
 
