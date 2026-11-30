@@ -1,0 +1,26 @@
+<%- include('head', { title: 'Pilih pengguna' }) %>
+<div class="mx-auto max-w-xl py-10 sm:py-16">
+  <a href="/login" class="inline-flex items-center gap-3 text-lg font-semibold tracking-tight">
+    <span class="grid h-9 w-9 place-items-center rounded-lg border border-[#d6d3d1] font-mono text-sm">N</span>
+    NFT Market
+  </a>
+  <section class="mt-8 rounded-lg bg-white p-6 sm:p-8">
+    <h1 class="text-2xl font-semibold tracking-tight">Masuk ke marketplace</h1>
+    <p class="mt-3 text-sm leading-6 text-[#525252]">
+      Pilih wallet demo untuk sesi browser ini. Gunakan browser atau jendela privat lain untuk masuk sebagai pengguna berbeda.
+    </p>
+    <form method="post" action="/login" class="mt-7">
+      <label class="block text-sm font-medium" for="uid">Identitas wallet</label>
+      <select id="uid" name="uid" required class="mt-2 h-11 w-full rounded-md border border-[#d6d3d1] bg-white px-3 text-sm outline-none transition focus:border-[#171717] focus:ring-2 focus:ring-[#171717]/10">
+        <% users.forEach((user) => { %>
+          <option value="<%= user.idx %>"><%= user.label %> · <%= user.address %></option>
+        <% }) %>
+      </select>
+      <button class="mt-5 h-11 w-full rounded-md bg-[#171717] px-4 text-sm font-medium text-white transition hover:bg-[#404040] focus:outline-none focus:ring-2 focus:ring-[#171717] focus:ring-offset-2">Lanjutkan</button>
+    </form>
+  </section>
+  <p class="mt-4 text-xs leading-5 text-[#737373]">
+    Mode praktikum: pemilihan identitas ini hanya simulasi, bukan autentikasi sungguhan. Wallet dikelola server; gunakan hanya di jaringan lokal/lab dan jangan diekspos ke internet.
+  </p>
+</div>
+<%- include('foot') %>

@@ -1,0 +1,78 @@
+<%- include('head', { title: item.name }) %>
+<a href="/" class="inline-flex items-center gap-2 text-sm text-[#525252] transition hover:text-[#171717] focus:outline-none focus:underline">
+  <span aria-hidden="true">&larr;</span> Kembali ke marketplace
+</a>
+
+<header class="mt-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+  <div class="min-w-0">
+    <p class="font-mono text-xs text-[#737373]">NFT #<%= item.id %></p>
+    <h1 class="mt-2 break-words text-2xl font-semibold tracking-tight sm:text-[30px]"><%= item.name %></h1>
+    <p class="mt-2 text-sm text-[#737373]">Dicetak <%= item.createdAt %></p>
+  </div>
+  <% if (item.forSale) { %>
+    <div class="shrink-0 rounded-lg bg-white px-5 py-4 sm:min-w-48">
+      <p class="text-xs text-[#737373]">Harga saat ini</p>
+      <p class="mt-1 text-xl font-semibold tabular-nums"><%= item.price %> <span class="text-sm font-normal text-[#737373]"><%= symbol %></span></p>
+      <span class="mt-2 inline-flex rounded-full bg-[#e7f5eb] px-2.5 py-1 text-xs font-medium text-[#174b2b]">Tersedia untuk dibeli</span>
+    </div>
+  <% } %>
+</header>
+
+<section class="mt-7 grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]" aria-label="Informasi NFT">
+  <div class="rounded-lg bg-white p-5 sm:p-7">
+    <h2 class="text-base font-semibold">Tentang karya</h2>
+    <p class="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#404040]"><%= item.description || 'Pembuat belum menambahkan deskripsi.' %></p>
+  </div>
+  <div class="rounded-lg bg-white p-5 sm:p-7">
+    <h2 class="text-base font-semibold">Kepemilikan</h2>
+    <dl class="mt-5 space-y-5">
+      <div>
+        <dt class="text-xs text-[#737373]">Pembuat</dt>
+        <dd class="mt-1 break-all font-mono text-sm"><%= who(item.creator) %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-[#737373]">Pemilik sekarang</dt>
+        <dd class="mt-1 break-all font-mono text-sm"><%= who(item.owner) %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-[#737373]">Status</dt>
+        <dd class="mt-1 text-sm"><%= item.forSale ? 'Terdaftar untuk dijual' : 'Tidak sedang dijual' %></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="mt-10" aria-labelledby="history-title">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 id="history-title" class="text-lg font-semibold tracking-tight">Riwayat kepemilikan</h2>
+      <p class="mt-1 text-sm text-[#737373]">Perubahan yang tercatat untuk NFT ini.</p>
+    </div>
+    <p class="text-sm text-[#737373]"><span class="font-medium tabular-nums text-[#171717]"><%= history.length %></span> catatan</p>
+  </div>
+  <div class="overflow-x-auto rounded-lg bg-white">
+    <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+      <thead>
+        <tr class="border-b border-[#e7e5e4] text-xs font-medium text-[#737373]">
+          <th class="px-4 py-3 font-medium">Jenis</th>
+          <th class="px-4 py-3 font-medium">Dari</th>
+          <th class="px-4 py-3 font-medium">Ke</th>
+          <th class="px-4 py-3 text-right font-medium">Harga</th>
+          <th class="px-4 py-3 font-medium">Waktu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% history.forEach((entry) => { %>
+          <tr class="border-b border-[#f0f0f0] last:border-0">
+            <td class="whitespace-nowrap px-4 py-3 font-medium"><%= entry.kind === 'MINT' ? 'Mint' : 'Jual-beli' %></td>
+            <td class="max-w-40 truncate px-4 py-3 font-mono text-xs text-[#525252]" title="<%= who(entry.from) %>"><%= who(entry.from) %></td>
+            <td class="max-w-40 truncate px-4 py-3 font-mono text-xs text-[#525252]" title="<%= who(entry.to) %>"><%= who(entry.to) %></td>
+            <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums"><%= entry.kind === 'MINT' ? '—' : `${entry.price} ${symbol}` %></td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs text-[#525252]"><%= entry.time %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('foot') %>

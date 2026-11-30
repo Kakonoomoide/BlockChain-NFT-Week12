@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5f4">
+    <title><%= title %> · NFT Market</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body.font-sans { font-family: "Geist", Inter, system-ui, sans-serif; }
+      body .font-mono { font-family: "Geist Mono", monospace; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#f5f5f4] font-sans text-[#171717] antialiased">
+    <div class="min-h-screen lg:flex">
+      <% if (me) { %>
+        <aside class="hidden w-60 shrink-0 flex-col border-r border-[#e7e5e4] bg-[#f5f5f4] px-5 py-7 lg:flex">
+          <a href="/" class="mb-12 flex items-center gap-3 text-lg font-semibold tracking-tight text-[#171717]">
+            <span class="grid h-9 w-9 place-items-center rounded-lg border border-[#d6d3d1] font-mono text-sm">N</span>
+            <span>NFT Market</span>
+          </a>
+          <p class="mb-3 px-3 text-xs text-[#666666]">Ruang kerja</p>
+          <nav class="space-y-1" aria-label="Navigasi utama">
+            <a href="/" class="block rounded-lg px-3 py-2.5 text-sm font-medium <%= currentPath === '/' ? 'bg-[#e7e5e4] text-[#171717]' : 'text-[#525252] hover:bg-[#ecebea] hover:text-[#171717]' %>">Marketplace</a>
+            <a href="/admin" class="block rounded-lg px-3 py-2.5 text-sm font-medium <%= currentPath.startsWith('/admin') ? 'bg-[#e7e5e4] text-[#171717]' : 'text-[#525252] hover:bg-[#ecebea] hover:text-[#171717]' %>">Administrasi</a>
+          </nav>
+          <div class="mt-auto border-t border-[#e7e5e4] pt-5">
+            <p class="truncate text-sm font-medium"><%= me.label %></p>
+            <p class="mt-1 font-mono text-xs text-[#666666]"><%= short(me.address) %></p>
+            <p class="mt-2 text-xs text-[#525252]">Saldo <%= balance === null ? "—" : Number(balance).toFixed(3) %> <%= symbol %></p>
+            <a href="/logout" class="mt-4 inline-block text-sm text-[#525252] underline decoration-[#a8a29e] underline-offset-4 hover:text-[#171717]">Ganti pengguna</a>
+          </div>
+        </aside>
+        <header class="sticky top-0 z-30 border-b border-[#e7e5e4] bg-[#f5f5f4] px-4 py-3 lg:hidden">
+          <div class="flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 font-semibold tracking-tight">
+              <span class="grid h-8 w-8 place-items-center rounded-md border border-[#d6d3d1] font-mono text-xs">N</span>
+              NFT Market
+            </a>
+            <button type="button" class="rounded-md px-3 py-2 text-sm hover:bg-[#e7e5e4] focus:outline-none focus:ring-2 focus:ring-[#171717]" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>Menu</button>
+          </div>
+          <nav id="mobile-nav" class="hidden space-y-1 pb-2 pt-3" aria-label="Navigasi utama">
+            <a href="/" class="block rounded-md px-3 py-2 text-sm hover:bg-[#e7e5e4]">Marketplace</a>
+            <a href="/admin" class="block rounded-md px-3 py-2 text-sm hover:bg-[#e7e5e4]">Administrasi</a>
+            <div class="mt-2 border-t border-[#e7e5e4] px-3 pt-3 text-xs text-[#525252]">
+              <p class="font-medium text-[#171717]"><%= me.label %> · <%= short(me.address) %></p>
+              <p class="mt-1">Saldo <%= balance === null ? "—" : Number(balance).toFixed(3) %> <%= symbol %></p>
+              <a href="/logout" class="mt-2 inline-block underline underline-offset-4">Ganti pengguna</a>
+            </div>
+          </nav>
+        </header>
+      <% } %>
+      <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-9 md:py-9 lg:px-12">
+        <div class="mx-auto w-full max-w-[1320px]">
+          <% if (ok) { %>
+            <div class="mb-6 flex items-start justify-between gap-4 rounded-lg bg-[#e7f5eb] px-4 py-3 text-sm text-[#174b2b]" role="status" data-dismissible>
+              <p><%= ok %></p>
+              <button type="button" class="shrink-0 text-lg leading-4 hover:text-black" aria-label="Tutup pesan" data-dismiss>&times;</button>
+            </div>
+          <% } %>
+          <% if (err) { %>
+            <div class="mb-6 flex items-start justify-between gap-4 rounded-lg bg-[#fcebea] px-4 py-3 text-sm text-[#7f1d1d]" role="alert" data-dismissible>
+              <p>Transaksi gagal: <%= err %></p>
+              <button type="button" class="shrink-0 text-lg leading-4 hover:text-black" aria-label="Tutup pesan" data-dismiss>&times;</button>
+            </div>
+          <% } %>

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "contract": "NFTMarket",
+  "network": "CointMU",
+  "chainId": 1912,
+  "address": "0x50E07cD6767e5935402e1fa6449611112a8B4C5E",
+  "deployer": "0x5CC9BD64eD21F2336d171D79Bd65a5Ef2eed8Ab2",
+  "txHash": "0x94ad770424ab3beb8e4ad685f81b39e19f3620a70be6e2937c16dd8f110a856d",
+  "blockNumber": 533088,
+  "timestamp": "2026-11-30T10:46:36.000Z",
+  "codeHash": "0x0ce7abd87cbd70c47f791a6dd253e30f7840b0034075278c81048bd0bee625ed"
+}
